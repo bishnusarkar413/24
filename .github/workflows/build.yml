@@ -11,19 +11,21 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.11.1
+          gradle-version: '8.11.1'
       - name: Write local.properties
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL" > local.properties
-          printf 'SUPABASE_PUBLISHABLE_KEY=%s\n' "$SUPABASE_PUBLISHABLE_KEY" >> local.properties
-      - run: gradle assembleDebug --no-daemon
+          {
+            echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}"
+            echo "SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}"
+            echo "SUPABASE_IMAGE_URL=${{ secrets.SUPABASE_IMAGE_URL }}"
+            echo "SUPABASE_IMAGE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_IMAGE_PUBLISHABLE_KEY }}"
+          } > local.properties
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: cafe-debug-apk
+          name: cafe-apk
           path: app/build/outputs/apk/debug/*.apk
